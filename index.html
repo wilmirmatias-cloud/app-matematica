@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2193b0">
+<meta charset="UTF-8">
+<title>Calculadora de Ecuaciones</title> 
+
+<link rel="manifest" href="manifest.json">
+<style>
+
+body {
+    font-family: Arial;
+    background: linear-gradient(to right, #2193b0, #6dd5ed);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.box {
+    background: white;
+    padding: 25px;
+    width: 420px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px #0003;
+}
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 16px;
+}
+button {
+    background: #2193b0;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+#installBtn {
+    background: #00c853;
+    display: none;
+}
+pre {
+    background: #f1f1f1;
+    padding: 10px;
+    margin-top: 10px;
+    white-space: pre-wrap;
+}
+</style>
+</head>
+
+<body>
+<div class="box">
+
+<img src="logo.png" style="width:120px; display:block; margin:auto;">
+
+<h2>Resolver Ecuaciones</h2>
+<p>Ejemplos:</p>
+<p>3x + 6 = 0</p>
+<p>x² - 5x + 6 = 0</p>
+
+<input id="eq" placeholder="Escribe la ecuación">
+<button onclick="resolver()">Resolver</button>
+
+<button id="installBtn" style="background:#00c853; display:none;">
+📲 Instalar App
+</button>
+
+
+<pre id="resultado"></pre>
+</div>
+
+<script>
+function resolver(){
+let eq = document.getElementById("eq").value.replace(/\s+/g,'');
+let res = document.getElementById("resultado");
+res.textContent = "";
+
+// Detectar segundo grado
+if(eq.includes("x²") || eq.includes("x^2")){
+    resolverSegundo(eq,res);
+}else{
+    resolverPrimero(eq,res);
+}
+}
+
+function resolverPrimero(eq,res){
+let pasos = "ECUACIÓN DE PRIMER GRADO\n\n";
+
+let m = eq.match(/([+-]?\d*)x([+-]\d+)?=0/);
+if(!m){ res.textContent="Formato inválido"; return;}
+
+let a = m[1]==""||m[1]=="+"?1: m[1]=="-"?-1: parseFloat(m[1]);
+let b = m[2]?parseFloat(m[2]):0;
+
+pasos += `Ecuación: ${a}x + ${b} = 0\n`;
+pasos += `Restamos ${b} a ambos lados:\n`;
+pasos += `${a}x = ${-b}\n`;
+pasos += `Dividimos entre ${a}:\n`;
+let x = -b/a;
+pasos += `x = ${x}\n`;
+
+res.textContent = pasos;
+}
+
+function resolverSegundo(eq,res){
+let pasos = "ECUACIÓN DE SEGUNDO GRADO\n\n";
+
+eq = eq.replace("x²","x^2");
+
+let m = eq.match(/([+-]?\d*)x\^2([+-]\d*)x([+-]\d+)=0/);
+if(!m){ res.textContent="Formato inválido"; return;}
+
+let a = m[1]==""||m[1]=="+"?1: m[1]=="-"?-1: parseFloat(m[1]);
+let b = m[2]==""||m[2]=="+"?1: m[2]=="-"?-1: parseFloat(m[2]);
+let c = parseFloat(m[3]);
+
+pasos += `Ecuación: ${a}x² + ${b}x + ${c} = 0\n\n`;
+pasos += `Paso 1: Identificar coeficientes\n`;
+pasos += `a = ${a}\n`;
+pasos += `b = ${b}\n`;
+pasos += `c = ${c}\n\n`;
+
+pasos += `Paso 2: Fórmula general\n`;
+pasos += `x¹;x² = -b ± √(b² - 4ac)) / (2a)\n\n`;
+
+pasos += `Paso 3: Sustituimos valores\n`;
+pasos += `x = -(${b}) ± √((${b})² - 4(${a})(${c})) / 2(${a})\n\n`;
+
+let D = b*b - 4*a*c;
+pasos += `Paso 4: Calculamos el discriminante\n`;
+pasos += `D = ${b}² - 4(${a})(${c})\n`;
+pasos += `D = ${D}\n\n`;
+
+if(D<0){
+ pasos += "No existen soluciones reales\n";
+ res.textContent = pasos;
+ return;
+}
+
+pasos += `Paso 5: Raíz del discriminante\n`;
+pasos += `√${D} = ${Math.sqrt(D)}\n\n`;
+
+let x1 = (-b + Math.sqrt(D))/(2*a);
+let x2 = (-b - Math.sqrt(D))/(2*a);
+
+pasos += `Paso 6: Soluciones\n`;
+pasos += `x₁ = (${ -b } + ${Math.sqrt(D)}) / ${2*a} = ${x1}\n`;
+pasos += `x₂ = (${ -b } - ${Math.sqrt(D)}) / ${2*a} = ${x2}\n`;
+
+res.textContent = pasos;
+}
+
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+<script>
+let deferredPrompt;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById("installBtn").style.display = "block";
+});
+
+document.getElementById("installBtn").addEventListener("click", async () => {
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === "accepted") {
+    document.getElementById("installBtn").style.display = "none";
+  }
+});
+</script>
+
+
+</body>
+</html>
